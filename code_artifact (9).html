@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>উত্তর বাখরিয়া স্পোর্টিং ক্লাব | সোনাগাজী-ফেনী</title>
+    
+    <!-- PWA Meta Tags for Mobile Installability -->
+    <meta name="theme-color" content="#065f46">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="NBSC">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        /* Smooth Ticker Animation */
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 28s linear infinite;
+        }
+        .ticker-wrap:hover .animate-marquee {
+            animation-play-state: paused;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #059669;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container (Replaces alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[110] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100">
+            <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">নিশ্চিত করুন</h3>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6">আপনি কি এই কাজটি করতে চান?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition">বাতিল</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 transition">হ্যাঁ, করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full-Screen Lightbox Modal for Memory Album -->
+    <div id="lightbox-modal" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[120] hidden flex-col items-center justify-center p-4">
+        <button onclick="app.closeLightbox()" class="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition" aria-label="বন্ধ করুন">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <button onclick="app.prevLightbox()" class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-emerald-600 text-white transition" aria-label="আগের ছবি">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <button onclick="app.nextLightbox()" class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-emerald-600 text-white transition" aria-label="পরের ছবি">
+            <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+        <div class="max-w-4xl w-full flex flex-col items-center">
+            <img id="lightbox-img" src="" class="max-h-[70vh] w-auto rounded-xl shadow-2xl object-contain border border-white/10" alt="Memory Photo">
+            <div class="mt-4 text-center text-white max-w-2xl">
+                <h3 id="lightbox-title" class="text-lg md:text-xl font-bold"></h3>
+                <p id="lightbox-meta" class="text-xs md:text-sm text-emerald-300 mt-1"></p>
+                <div class="flex items-center justify-center gap-3 mt-4">
+                    <a id="lightbox-download" href="#" download="nbsc-memory.jpg" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition">
+                        <i data-lucide="download" class="w-4 h-4"></i> ডাউনলোড
+                    </a>
+                    <button id="lightbox-delete-btn" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i> মুছে ফেলুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Header & Branding -->
+    <header class="bg-gradient-to-r from-navy-900 via-emerald-900 to-emerald-800 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3 md:py-4 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 md:gap-4 cursor-pointer" onclick="app.navigate('home')">
+                <!-- Dynamic Club Logo (Custom Uploaded or Default SVG Emblem) -->
+                <div id="header-logo-container" class="w-14 h-14 md:w-16 md:h-16 bg-white rounded-full p-1 shadow-md flex-shrink-0 flex items-center justify-center border-2 border-amber-400 overflow-hidden">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#059669;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Shield -->
+                        <path d="M50 5 L88 20 L82 65 Q50 95 50 95 Q50 95 18 65 L12 20 Z" fill="url(#shieldGrad)" stroke="#fbbf24" stroke-width="4"/>
+                        <!-- Football / Sports Icon -->
+                        <circle cx="50" cy="46" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                        <polygon points="50,35 58,41 55,51 45,51 42,41" fill="#0f172a"/>
+                        <line x1="50" y1="35" x2="50" y2="29" stroke="#0f172a" stroke-width="2"/>
+                        <line x1="58" y1="41" x2="65" y2="39" stroke="#0f172a" stroke-width="2"/>
+                        <line x1="55" y1="51" x2="60" y2="59" stroke="#0f172a" stroke-width="2"/>
+                        <line x1="45" y1="51" x2="40" y2="59" stroke="#0f172a" stroke-width="2"/>
+                        <line x1="42" y1="41" x2="35" y2="39" stroke="#0f172a" stroke-width="2"/>
+                        <!-- Text Banner -->
+                        <text x="50" y="79" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold" font-family="sans-serif">NBSC</text>
+                    </svg>
+                </div>
+                <div class="text-center md:text-left">
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-white leading-tight">উত্তর বাখরিয়া স্পোর্টিং ক্লাব</h1>
+                    <p class="text-xs sm:text-sm text-emerald-100 flex items-center justify-center md:justify-start gap-1 mt-0.5">
+                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i>
+                        উত্তর বাখরিয়া, ৬নং চরচান্দিয়া, ১নং ওয়ার্ড, সোনাগাজী-ফেনী
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Side Header Quick Status / Auth Button -->
+            <div class="flex items-center gap-2">
+                <div id="header-auth-area" class="flex items-center gap-2">
+                    <!-- Rendered dynamically -->
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg bg-emerald-700/60 hover:bg-emerald-700 text-white transition" aria-label="মেনু">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dynamic Responsive Navigation Bar -->
+        <nav class="bg-navy-900/90 border-t border-emerald-700/50">
+            <div class="max-w-7xl mx-auto px-4">
+                <ul id="main-nav-list" class="hidden md:flex flex-wrap items-center gap-1 py-2 text-sm font-medium">
+                    <!-- Dynamically populated menus -->
+                </ul>
+                <!-- Mobile Dropdown Menu -->
+                <ul id="mobile-nav-list" class="hidden flex-col gap-1 py-3 text-sm font-medium md:hidden border-t border-slate-700">
+                    <!-- Dynamically populated mobile menus -->
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- News Box / Ticker Bar -->
+    <div class="bg-amber-50 border-b border-amber-200 text-navy-900 py-2 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 flex items-center gap-3">
+            <span class="bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md flex-shrink-0 flex items-center gap-1 shadow-sm">
+                <i data-lucide="megaphone" class="w-3.5 h-3.5"></i> নিউজ বক্স
+            </span>
+            <div class="ticker-wrap flex-1 overflow-hidden">
+                <div id="news-ticker-content" class="animate-marquee text-sm font-medium text-slate-800">
+                    উত্তর বাখরিয়া স্পোর্টিং ক্লাবের ওয়েবসাইটে আপনাকে স্বাগতম!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+        <!-- Views are rendered here dynamically -->
+        <div class="flex items-center justify-center py-20">
+            <div class="animate-spin rounded-full h-10 w-10 border-4 border-emerald-600 border-t-transparent"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-navy-900 text-slate-300 mt-12 border-t-4 border-emerald-600">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+                <div class="flex items-center gap-3 mb-2">
+                    <div id="footer-logo-container" class="w-10 h-10 bg-white rounded-full p-0.5 flex-shrink-0 flex items-center justify-center border border-amber-400 overflow-hidden"></div>
+                    <h3 class="text-lg font-bold text-white">উত্তর বাখরিয়া স্পোর্টিং ক্লাব</h3>
+                </div>
+                <p class="text-sm text-slate-400 leading-relaxed">
+                    উত্তর বাখরিয়া, ৬নং চরচান্দিয়া, ১নং ওয়ার্ড, সোনাগাজী-ফেনী।<br>
+                    ক্রীড়া, সমাজসেবা ও যুব উন্নয়নে অঙ্গীকারবদ্ধ।
+                </p>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider mb-3">গুরুত্বপূর্ণ লিংক</h4>
+                <ul class="space-y-1.5 text-sm">
+                    <li><button onclick="app.navigate('committee')" class="hover:text-white transition">কমিটি তালিকা</button></li>
+                    <li><button onclick="app.navigate('members')" class="hover:text-white transition">সাধারণ সদস্য তালিকা</button></li>
+                    <li><button onclick="app.navigate('chanda')" class="hover:text-white transition">মাসিক চাঁদা হিসাব</button></li>
+                    <li><button onclick="app.navigate('album')" class="hover:text-white transition">স্মৃতি এলবাম (৫ জিবি)</button></li>
+                    <li><button onclick="app.navigate('finance')" class="hover:text-white transition">আয়-ব্যয় হিসাব</button></li>
+                    <li><button onclick="app.navigate('register')" class="hover:text-white transition">নতুন সদস্য রেজিস্ট্রেশন</button></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-sm font-bold text-emerald-400 uppercase tracking-wider mb-3">যোগাযোগ ও মোবাইল অ্যাপ</h4>
+                <p class="text-sm text-slate-400 mb-3">এই ওয়েবসাইটটি মোবাইল ফ্রেন্ডলি এবং যেকোনো ব্রাউজারের "Add to Home Screen" অপশন দিয়ে অ্যাপ হিসেবে ইনস্টল করা যাবে।</p>
+                <div class="inline-flex items-center gap-2 text-xs bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-emerald-300">
+                    <i data-lucide="globe" class="w-4 h-4"></i> ssup.nbsc.feni
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-950 py-3 text-center text-xs text-slate-500">
+            © <span id="footer-year"></span> উত্তর বাখরিয়া স্পোর্টিং ক্লাব। সর্বস্বত্ব সংরক্ষিত।
+        </div>
+    </footer>
+
+    <!-- Application Logic & Firebase Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Default Pre-populated Bengali Sample Data
+        const DEFAULT_LOGO_SVG = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <defs>
+                    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#059669;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <path d="M50 5 L88 20 L82 65 Q50 95 50 95 Q50 95 18 65 L12 20 Z" fill="url(#shieldGrad)" stroke="#fbbf24" stroke-width="4"/>
+                <circle cx="50" cy="46" r="17" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                <polygon points="50,35 58,41 55,51 45,51 42,41" fill="#0f172a"/>
+                <line x1="50" y1="35" x2="50" y2="29" stroke="#0f172a" stroke-width="2"/>
+                <line x1="58" y1="41" x2="65" y2="39" stroke="#0f172a" stroke-width="2"/>
+                <line x1="55" y1="51" x2="60" y2="59" stroke="#0f172a" stroke-width="2"/>
+                <line x1="45" y1="51" x2="40" y2="59" stroke="#0f172a" stroke-width="2"/>
+                <line x1="42" y1="41" x2="35" y2="39" stroke="#0f172a" stroke-width="2"/>
+                <text x="50" y="79" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="bold" font-family="sans-serif">NBSC</text>
+            </svg>
+        `;
+
+        const BENGALI_MONTHS = [
+            { num: '01', name: 'জানুয়ারি' },
+            { num: '02', name: 'ফেব্রুয়ারি' },
+            { num: '03', name: 'মার্চ' },
+            { num: '04', name: 'এপ্রিল' },
+            { num: '05', name: 'মে' },
+            { num: '06', name: 'জুন' },
+            { num: '07', name: 'জুলাই' },
+            { num: '08', name: 'আগস্ট' },
+            { num: '09', name: 'সেপ্টেম্বর' },
+            { num: '10', name: 'অক্টোবর' },
+            { num: '11', name: 'নভেম্বর' },
+            { num: '12', name: 'ডিসেম্বর' }
+        ];
+
+        const DEFAULT_DATA = {
+            logoUrl: '', // Empty means default SVG emblem logo
+            menus: [
+                { id: 'home', label: 'হোম', view: 'home', isCore: true },
+                { id: 'committee', label: 'কমিটি', view: 'committee', isCore: true },
+                { id: 'members', label: 'সদস্য তালিকা', view: 'members', isCore: true },
+                { id: 'chanda', label: 'মাসিক চাঁদা', view: 'chanda', isCore: true },
+                { id: 'album', label: 'স্মৃতি এলবাম', view: 'album', isCore: true },
+                { id: 'finance', label: 'আয়-ব্যয় হিসাব', view: 'finance', isCore: true },
+                { id: 'register', label: 'সদস্য রেজিস্ট্রেশন', view: 'register', isCore: true }
+            ],
+            chanda: [
+                { id: 'ch1', memberId: 'NBSC-1001', memberName: 'মোঃ রাকিব হোসেন', month: '12', year: '2026', amount: 500, status: 'paid', date: '2026-12-05' },
+                { id: 'ch2', memberId: 'NBSC-1002', memberName: 'মোঃ তানভীর আহমেদ', month: '12', year: '2026', amount: 500, status: 'paid', date: '2026-12-08' },
+                { id: 'ch3', memberId: 'NBSC-1001', memberName: 'মোঃ রাকিব হোসেন', month: '11', year: '2026', amount: 500, status: 'paid', date: '2026-11-06' },
+                { id: 'ch4', memberId: 'NBSC-1002', memberName: 'মোঃ তানভীর আহমেদ', month: '11', year: '2026', amount: 500, status: 'due', date: '' },
+                { id: 'ch5', memberId: 'NBSC-1001', memberName: 'মোঃ রাকিব হোসেন', month: '10', year: '2026', amount: 500, status: 'paid', date: '2026-10-04' },
+                { id: 'ch6', memberId: 'NBSC-1002', memberName: 'মোঃ তানভীর আহমেদ', month: '10', year: '2026', amount: 500, status: 'paid', date: '2026-10-09' },
+                { id: 'ch7', memberId: 'NBSC-1001', memberName: 'মোঃ রাকিব হোসেন', month: '12', year: '2025', amount: 500, status: 'paid', date: '2025-12-07' },
+                { id: 'ch8', memberId: 'NBSC-1002', memberName: 'মোঃ তানভীর আহমেদ', month: '12', year: '2025', amount: 500, status: 'paid', date: '2025-12-10' }
+            ],
+            album: [
+                {
+                    id: 'al1',
+                    title: 'বার্ষিক ফুটবল টুর্নামেন্ট ২০২৫ ফাইনাল',
+                    category: 'ফুটবল টুর্নামেন্ট',
+                    date: '2025-12-20',
+                    sizeMB: 4.8,
+                    url: 'https://placehold.co/800x600/065f46/ffffff?text=Football+Tournament+Final+2025'
+                },
+                {
+                    id: 'al2',
+                    title: 'ক্লাবের বার্ষিক আনন্দ ভ্রমণ ও পিকনিক',
+                    category: 'পিকনিক',
+                    date: '2026-01-15',
+                    sizeMB: 6.2,
+                    url: 'https://placehold.co/800x600/0f172a/ffffff?text=Annual+Club+Picnic+2026'
+                },
+                {
+                    id: 'al3',
+                    title: 'বিজয় দিবস পুরস্কার বিতরণী অনুষ্ঠান',
+                    category: 'পুরস্কার বিতরণী',
+                    date: '2025-12-16',
+                    sizeMB: 3.5,
+                    url: 'https://placehold.co/800x600/047857/ffffff?text=Victory+Day+Prize+Giving'
+                },
+                {
+                    id: 'al4',
+                    title: 'নবীন বরণ ও বার্ষিক সাধারণ সভা',
+                    category: 'বার্ষিক অনুষ্ঠান',
+                    date: '2026-02-10',
+                    sizeMB: 5.1,
+                    url: 'https://placehold.co/800x600/1e293b/ffffff?text=Annual+General+Meeting'
+                },
+                {
+                    id: 'al5',
+                    title: 'পুরনো মাঠের স্মৃতিময় এক বিকেল',
+                    category: 'পুরনো স্মৃতি',
+                    date: '2024-08-05',
+                    sizeMB: 2.9,
+                    url: 'https://placehold.co/800x600/b45309/ffffff?text=Old+Ground+Memories'
+                },
+                {
+                    id: 'al6',
+                    title: 'ক্লাবের স্বেচ্ছাসেবী রক্তদান কর্মসূচি',
+                    category: 'বার্ষিক অনুষ্ঠান',
+                    date: '2026-03-26',
+                    sizeMB: 4.1,
+                    url: 'https://placehold.co/800x600/991b1b/ffffff?text=Blood+Donation+Camp'
+                }
+            ],
+            slides: [
+                {
+                    id: 's1',
+                    title: 'বার্ষিক ফুটবল টুর্নামেন্ট ২০২৬',
+                    subtitle: 'উত্তর বাখরিয়া স্পোর্টিং ক্লাবের আয়োজনে জমজমাট খেলাধুলা',
+                    image: 'https://placehold.co/1200x450/065f46/ffffff?text=Annual+Football+Tournament+2026'
+                },
+                {
+                    id: 's2',
+                    title: 'যুব সমাজের ঐক্য ও ক্রীড়া চর্চা',
+                    subtitle: 'সুস্থ দেহ ও সুন্দর মন গড়তে খেলাধুলার বিকল্প নেই',
+                    image: 'https://placehold.co/1200x450/0f172a/ffffff?text=Uttar+Bakharia+Sporting+Club'
+                }
+            ],
+            news: [
+                { id: 'n1', text: 'আগামী শুক্রবার বিকেল ৩টায় ক্লাব প্রাঙ্গণে মাসিক সাধারণ সভা অনুষ্ঠিত হবে। সকল সদস্যের উপস্থিতি একান্তভাবে কাম্য।' },
+                { id: 'n2', text: 'নতুন সদস্যদের অনলাইন রেজিস্ট্রেশন চলছে! এডমিনের অনুমোদনের পর স্বয়ংক্রিয় সদস্য নম্বর প্রদান করা হবে।' }
+            ],
+            notices: [
+                { id: 'nt1', title: 'বিজয় দিবস ব্যাডমিন্টন টুর্নামেন্ট', date: '২০২৬-১২-২৬', description: 'আগামী ২৬ ডিসেম্বর থেকে রাত ৮টায় ক্লাব মাঠে ব্যাডমিন্টন টুর্নামেন্ট শুরু হবে। এন্ট্রি ফি ৫০০ টাকা।' },
+                { id: 'nt2', title: 'মাসিক চাঁদা পরিশোধের বিজ্ঞপ্তি', date: '২০২৬-১২-৩০', description: 'সকল সম্মানিত সদস্যকে প্রতি মাসের ১০ তারিখের মধ্যে মাসিক চাঁদা পরিশোধ করার জন্য অনুরোধ করা হচ্ছে।' }
+            ],
+            committee: [
+                { id: 'c1', name: 'মোঃ সাইফুল ইসলাম', designation: 'সভাপতি', mobile: '01711-000001', photo: 'https://placehold.co/300x300/065f46/ffffff?text=President' },
+                { id: 'c2', name: 'মোঃ কামরুল হাসান', designation: 'সাধারণ সম্পাদক', mobile: '01811-000002', photo: 'https://placehold.co/300x300/0f172a/ffffff?text=Secretary' },
+                { id: 'c3', name: 'মোঃ নুরুল আলম', designation: 'কোষাধ্যক্ষ', mobile: '01911-000003', photo: 'https://placehold.co/300x300/047857/ffffff?text=Treasurer' }
+            ],
+            members: [
+                {
+                    id: 'm1', memberId: 'NBSC-1001', name: 'মোঃ রাকিব হোসেন', fatherName: 'মোঃ জসিম উদ্দিন', motherName: 'মিসেস আমেনা বেগম',
+                    houseName: 'হাজী বাড়ি', village: 'উত্তর বাখরিয়া', post: 'চরচান্দিয়া', thana: 'সোনাগাজী', district: 'ফেনী',
+                    bloodGroup: 'A+', mobile: '01712345678', password: '123', status: 'approved',
+                    photo: 'https://placehold.co/200x200/059669/ffffff?text=NBSC-1001'
+                },
+                {
+                    id: 'm2', memberId: 'NBSC-1002', name: 'মোঃ তানভীর আহমেদ', fatherName: 'মোঃ আবুল কালাম', motherName: 'মিসেস রহিমা খাতুন',
+                    houseName: 'মোল্লা বাড়ি', village: 'উত্তর বাখরিয়া', post: 'চরচান্দিয়া', thana: 'সোনাগাজী', district: 'ফেনী',
+                    bloodGroup: 'O+', mobile: '01812345678', password: '123', status: 'approved',
+                    photo: 'https://placehold.co/200x200/1e293b/ffffff?text=NBSC-1002'
+                },
+                {
+                    id: 'm3', memberId: 'NBSC-1003', name: 'মোঃ ফারুক হোসেন', fatherName: 'মোঃ দেলোয়ার হোসেন', motherName: 'মিসেস ফাতেমা বেগম',
+                    houseName: 'চৌধুরী বাড়ি', village: 'উত্তর বাখরিয়া', post: 'চরচান্দিয়া', thana: 'সোনাগাজী', district: 'ফেনী',
+                    bloodGroup: 'B+', mobile: '01912345678', password: '123', status: 'pending',
+                    photo: 'https://placehold.co/200x200/d97706/ffffff?text=Pending'
+                }
+            ],
+            transactions: [
+                { id: 't1', type: 'income', category: 'মাসিক চাঁদা', description: 'রাকিব হোসেন (ডিসেম্বর চাঁদা)', memberId: 'NBSC-1001', amount: 500, date: '2026-12-05', month: '2026-12', year: '2026' },
+                { id: 't2', type: 'income', category: 'মাসিক চাঁদা', description: 'তানভীর আহমেদ (ডিসেম্বর চাঁদা)', memberId: 'NBSC-1002', amount: 500, date: '2026-12-08', month: '2026-12', year: '2026' },
+                { id: 't3', type: 'income', category: 'অনুদান', description: 'টুর্নামেন্টের জন্য স্থানীয় অনুদান', memberId: '', amount: 15000, date: '2026-12-10', month: '2026-12', year: '2026' },
+                { id: 't4', type: 'expense', category: 'ক্রীড়া সামগ্রী', description: 'নতুন ফুটবল ও জার্সি ক্রয়', memberId: '', amount: 6500, date: '2026-12-12', month: '2026-12', year: '2026' },
+                { id: 't5', type: 'expense', category: 'মাঠ সংস্কার', description: 'খেলার মাঠ পরিষ্কার ও লাইটিং', memberId: '', amount: 2500, date: '2026-12-15', month: '2026-12', year: '2026' }
+            ],
+            admins: [
+                { id: 'a1', name: 'প্রধান এডমিন', username: 'admin', password: '123456' }
+            ]
+        };
+
+        // Main App Class
+        class ClubApp {
+            constructor() {
+                this.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                this.currentView = 'home';
+                this.currentUser = null; // { role: 'admin'|'member', user: {...} }
+                this.currentSlide = 0;
+                this.slideTimer = null;
+                this.financeTab = 'monthly'; // 'monthly' | 'yearly'
+                this.adminTab = 'overview';
+                this.searchQuery = '';
+                this.bloodFilter = '';
+                this.albumFilter = '';
+                this.chandaSearch = '';
+                this.chandaYearFilter = '2026';
+                this.chandaMonthFilter = '';
+                this.chandaStatusFilter = '';
+                this.lightboxIndex = 0;
+                this.ALBUM_QUOTA_MB = 5120; // 5 GB = 5120 MB
+                this.db = null;
+                this.user = null;
+                this.docRef = null;
+
+                document.getElementById('footer-year').textContent = new Date().getFullYear();
+                this.bindGlobalEvents();
+                this.initFirebaseAndLoad();
+            }
+
+            async initFirebaseAndLoad() {
+                try {
+                    if (typeof __firebase_config !== 'undefined') {
+                        const firebaseConfig = JSON.parse(__firebase_config);
+                        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nbsc-club-app';
+                        const fbApp = initializeApp(firebaseConfig);
+                        const auth = getAuth(fbApp);
+                        this.db = getFirestore(fbApp);
+
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                        this.user = auth.currentUser;
+                        if (this.user) {
+                            this.docRef = doc(this.db, 'artifacts', appId, 'public', 'data', 'club_state', 'main');
+                            const snap = await getDoc(this.docRef);
+                            if (snap.exists() && snap.data().payload) {
+                                this.data = JSON.parse(snap.data().payload);
+                                if (!this.data.chanda) this.data.chanda = DEFAULT_DATA.chanda;
+                                if (!this.data.menus.some(m => m.view === 'chanda')) {
+                                    this.data.menus.splice(3, 0, { id: 'chanda', label: 'মাসিক চাঁদা', view: 'chanda', isCore: true });
+                                }
+                            } else {
+                                await this.saveData();
+                            }
+                            onSnapshot(this.docRef, (docSnap) => {
+                                if (docSnap.exists() && docSnap.data().payload) {
+                                    this.data = JSON.parse(docSnap.data().payload);
+                                    this.renderLogos();
+                                    this.renderNav();
+                                    this.renderTicker();
+                                    if (this.currentView !== 'register' && this.currentView !== 'admin') {
+                                        this.renderCurrentView();
+                                    }
+                                }
+                            }, (err) => console.warn('Snapshot error:', err));
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Running with in-memory data:', e);
+                }
+                this.renderLogos();
+                this.renderNav();
+                this.renderHeaderAuth();
+                this.renderTicker();
+                this.renderCurrentView();
+                this.startSlider();
+            }
+
+            // Strict Admin-Only Guard Helper
+            requireAdmin() {
+                if (this.currentUser?.role !== 'admin') {
+                    this.toast('এই কাজটি শুধুমাত্র এডমিন করতে পারবেন!', 'error');
+                    return false;
+                }
+                return true;
+            }
+
+            getLogoMarkup() {
+                if (this.data.logoUrl) {
+                    return `<img src="${this.data.logoUrl}" class="w-full h-full object-contain rounded-full" alt="NBSC Logo" onerror="this.outerHTML=\`${DEFAULT_LOGO_SVG.replace(/"/g, '&quot;')}\`">`;
+                }
+                return DEFAULT_LOGO_SVG;
+            }
+
+            renderLogos() {
+                const markup = this.getLogoMarkup();
+                const headerLogo = document.getElementById('header-logo-container');
+                const footerLogo = document.getElementById('footer-logo-container');
+                if (headerLogo) headerLogo.innerHTML = markup;
+                if (footerLogo) footerLogo.innerHTML = markup;
+            }
+
+            handleLogoUpload(e) {
+                if (!this.requireAdmin()) return;
+                const file = e.target.files?.[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    this.toast('লোগো ফাইলের আকার ২ এমবি এর কম হতে হবে!', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    this.data.logoUrl = ev.target.result;
+                    this.saveData();
+                    this.renderLogos();
+                    this.toast('ক্লাবের লোগো সফলভাবে পরিবর্তন হয়েছে!');
+                    this.renderCurrentView();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            resetLogo() {
+                if (!this.requireAdmin()) return;
+                this.confirmAction('লোগো রিসেট করুন', 'আপনি কি ডিফল্ট SVG লোগোতে ফিরে যেতে চান?', () => {
+                    this.data.logoUrl = '';
+                    this.saveData();
+                    this.renderLogos();
+                    this.toast('ডিফল্ট লোগো পুনর্বহাল করা হয়েছে।');
+                    this.renderCurrentView();
+                });
+            }
+
+            getMonthName(num) {
+                return BENGALI_MONTHS.find(m => m.num === num)?.name || num;
+            }
+
+            async saveData() {
+                if (this.docRef && this.user) {
+                    try {
+                        await setDoc(this.docRef, { payload: JSON.stringify(this.data), updatedAt: Date.now() });
+                    } catch (e) {
+                        console.warn('Cloud save failed:', e);
+                    }
+                }
+            }
+
+            bindGlobalEvents() {
+                document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                    document.getElementById('mobile-nav-list').classList.toggle('hidden');
+                    document.getElementById('mobile-nav-list').classList.toggle('flex');
+                });
+            }
+
+            toast(msg, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const el = document.createElement('div');
+                const colors = type === 'success' ? 'bg-emerald-700 text-white' : (type === 'error' ? 'bg-red-600 text-white' : 'bg-navy-900 text-white');
+                el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto flex items-center gap-2 transition transform duration-300`;
+                el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 flex-shrink-0"></i><span>${msg}</span>`;
+                container.appendChild(el);
+                lucide.createIcons();
+                setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+            }
+
+            confirmAction(title, message, onOk) {
+                const modal = document.getElementById('confirm-modal');
+                document.getElementById('confirm-title').textContent = title;
+                document.getElementById('confirm-message').textContent = message;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+                document.getElementById('confirm-cancel').onclick = cleanup;
+                document.getElementById('confirm-ok').onclick = () => { cleanup(); onOk(); };
+            }
+
+            navigate(view) {
+                this.currentView = view;
+                document.getElementById('mobile-nav-list').classList.add('hidden');
+                document.getElementById('mobile-nav-list').classList.remove('flex');
+                this.renderNav();
+                this.renderCurrentView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            renderHeaderAuth() {
+                const el = document.getElementById('header-auth-area');
+                if (this.currentUser) {
+                    const isAdmin = this.currentUser.role === 'admin';
+                    el.innerHTML = `
+                        <button onclick="app.navigate('${isAdmin ? 'admin' : 'profile'}')" class="px-3 py-1.5 rounded-lg bg-amber-400 text-navy-900 font-bold text-xs sm:text-sm hover:bg-amber-300 transition flex items-center gap-1.5">
+                            <i data-lucide="${isAdmin ? 'shield' : 'user'}" class="w-4 h-4"></i>
+                            ${isAdmin ? 'এডমিন প্যানেল' : this.currentUser.user.name.split(' ')[0]}
+                        </button>
+                        <button onclick="app.logout()" class="px-2.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-xs sm:text-sm transition" title="লগআউট">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                } else {
+                    el.innerHTML = `
+                        <button onclick="app.navigate('login')" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                            <i data-lucide="log-in" class="w-4 h-4"></i> লগইন
+                        </button>
+                    `;
+                }
+                lucide.createIcons();
+            }
+
+            renderNav() {
+                const renderList = (ulId, isMobile) => {
+                    const ul = document.getElementById(ulId);
+                    let items = [...this.data.menus];
+                    if (this.currentUser?.role === 'admin') {
+                        items.push({ id: 'admin-link', label: 'এডমিন প্যানেল', view: 'admin' });
+                    }
+                    ul.innerHTML = items.map(m => {
+                        const active = this.currentView === m.view;
+                        const base = isMobile
+                            ? `w-full text-left px-3 py-2 rounded-lg transition`
+                            : `px-3 py-1.5 rounded-lg transition`;
+                        const cls = active
+                            ? 'bg-emerald-600 text-white font-bold shadow-sm'
+                            : 'text-slate-200 hover:bg-white/10 hover:text-white';
+                        return `<li><button onclick="app.navigate('${m.view}')" class="${base} ${cls}">${m.label}</button></li>`;
+                    }).join('');
+                };
+                renderList('main-nav-list', false);
+                renderList('mobile-nav-list', true);
+            }
+
+            renderTicker() {
+                const el = document.getElementById('news-ticker-content');
+                const texts = this.data.news.map(n => `• ${n.text}`).join('   |   ');
+                el.textContent = texts || 'কোনো নতুন নিউজ নেই।';
+            }
+
+            startSlider() {
+                if (this.slideTimer) clearInterval(this.slideTimer);
+                this.slideTimer = setInterval(() => {
+                    if (this.currentView === 'home' && this.data.slides.length > 1) {
+                        this.currentSlide = (this.currentSlide + 1) % this.data.slides.length;
+                        this.updateSlideDOM();
+                    }
+                }, 4500);
+            }
+
+            updateSlideDOM() {
+                const img = document.getElementById('hero-slide-img');
+                const title = document.getElementById('hero-slide-title');
+                const sub = document.getElementById('hero-slide-sub');
+                const s = this.data.slides[this.currentSlide];
+                if (img && s) {
+                    img.src = s.image;
+                    title.textContent = s.title;
+                    sub.textContent = s.subtitle;
+                }
+            }
+
+            changeSlide(dir) {
+                if (!this.data.slides.length) return;
+                this.currentSlide = (this.currentSlide + dir + this.data.slides.length) % this.data.slides.length;
+                this.updateSlideDOM();
+            }
+
+            getFinanceTotals() {
+                const nowMonth = new Date().toISOString().slice(0, 7);
+                let totalIncome = 0, totalExpense = 0, monthIncome = 0, monthExpense = 0;
+                this.data.transactions.forEach(t => {
+                    const amt = Number(t.amount) || 0;
+                    if (t.type === 'income') {
+                        totalIncome += amt;
+                        if (t.month === nowMonth) monthIncome += amt;
+                    } else {
+                        totalExpense += amt;
+                        if (t.month === nowMonth) monthExpense += amt;
+                    }
+                });
+                return { totalIncome, totalExpense, balance: totalIncome - totalExpense, monthIncome, monthExpense };
+            }
+
+            renderCurrentView() {
+                const container = document.getElementById('app-content');
+                switch (this.currentView) {
+                    case 'home': container.innerHTML = this.viewHome(); break;
+                    case 'committee': container.innerHTML = this.viewCommittee(); break;
+                    case 'members': container.innerHTML = this.viewMembers(); break;
+                    case 'chanda': container.innerHTML = this.viewChanda(); break;
+                    case 'album': container.innerHTML = this.viewAlbum(); break;
+                    case 'finance': container.innerHTML = this.viewFinance(); break;
+                    case 'register': container.innerHTML = this.viewRegister(); break;
+                    case 'login': container.innerHTML = this.viewLogin(); break;
+                    case 'profile': container.innerHTML = this.viewProfile(); break;
+                    case 'admin':
+                        if (this.currentUser?.role !== 'admin') {
+                            this.navigate('login');
+                            return;
+                        }
+                        container.innerHTML = this.viewAdmin();
+                        break;
+                    default: container.innerHTML = this.viewHome();
+                }
+                lucide.createIcons();
+            }
+
+            // MONTHLY CHANDA / DUES LEDGER VIEW (PUBLIC READ-ONLY, ADMIN EDITABLE)
+            viewChanda() {
+                const isAdmin = this.currentUser?.role === 'admin';
+                const list = this.data.chanda || [];
+                const years = Array.from(new Set(['2024', '2025', '2026', ...list.map(c => String(c.year))])).sort().reverse();
+
+                const filtered = list.filter(c => {
+                    const q = this.chandaSearch.trim().toLowerCase();
+                    const matchQ = !q || (c.memberName || '').toLowerCase().includes(q) || (c.memberId || '').toLowerCase().includes(q);
+                    const matchY = !this.chandaYearFilter || String(c.year) === String(this.chandaYearFilter);
+                    const matchM = !this.chandaMonthFilter || String(c.month) === String(this.chandaMonthFilter);
+                    const matchS = !this.chandaStatusFilter || c.status === this.chandaStatusFilter;
+                    return matchQ && matchY && matchM && matchS;
+                });
+
+                let totalPaid = 0, totalDue = 0, paidCount = 0;
+                filtered.forEach(c => {
+                    if (c.status === 'paid') {
+                        totalPaid += Number(c.amount) || 0;
+                        paidCount++;
+                    } else {
+                        totalDue += Number(c.amount) || 0;
+                    }
+                });
+
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-navy-900 flex items-center gap-2">
+                                <i data-lucide="calendar-check-2" class="w-6 h-6 text-emerald-600"></i> সদস্যদের মাসিক চাঁদা হিসাব
+                            </h2>
+                            <p class="text-sm text-slate-500">নাম, মাস ও বছর অনুযায়ী মাসিক চাঁদার স্বচ্ছ তালিকা (শুধুমাত্র এডমিন পরিবর্তন করতে পারবেন)</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${isAdmin ? `<button onclick="app.adminTab='chanda'; app.navigate('admin')" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-1.5 shadow"><i data-lucide="plus-circle" class="w-4 h-4"></i> চাঁদা এন্ট্রি করুন</button>` : ''}
+                            <button onclick="app.navigate('finance')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-bold flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> আয়-ব্যয় হিসাব</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+                            <p class="text-xs text-slate-500">মোট আদায় (পরিশোধিত)</p>
+                            <p class="text-2xl font-bold text-emerald-700">৳ ${totalPaid.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm">
+                            <p class="text-xs text-slate-500">মোট বকেয়া</p>
+                            <p class="text-2xl font-bold text-amber-600">৳ ${totalDue.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-navy-900 text-white p-5 rounded-2xl shadow-sm">
+                            <p class="text-xs text-slate-300">পরিশোধিত এন্ট্রি সংখ্যা</p>
+                            <p class="text-2xl font-bold text-amber-400">${paidCount} / ${filtered.length} টি</p>
+                        </div>
+                    </div>
+
+                    <!-- Filters -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <input type="text" placeholder="সদস্যের নাম বা আইডি খুঁজুন..." value="${this.chandaSearch}" oninput="app.chandaSearch=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <select onchange="app.chandaYearFilter=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="">সকল বছর</option>
+                            ${years.map(y => `<option value="${y}" ${String(this.chandaYearFilter)===String(y)?'selected':''}>${y} সাল</option>`).join('')}
+                        </select>
+                        <select onchange="app.chandaMonthFilter=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="">সকল মাস</option>
+                            ${BENGALI_MONTHS.map(m => `<option value="${m.num}" ${this.chandaMonthFilter===m.num?'selected':''}>${m.name}</option>`).join('')}
+                        </select>
+                        <select onchange="app.chandaStatusFilter=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                            <option value="">সকল স্ট্যাটাস</option>
+                            <option value="paid" ${this.chandaStatusFilter==='paid'?'selected':''}>পরিশোধিত</option>
+                            <option value="due" ${this.chandaStatusFilter==='due'?'selected':''}>বকেয়া</option>
+                        </select>
+                    </div>
+
+                    <!-- Ledger Table -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-bold border-b">
+                                <tr>
+                                    <th class="p-4">সদস্যের নাম ও আইডি</th>
+                                    <th class="p-4">মাস</th>
+                                    <th class="p-4">বছর</th>
+                                    <th class="p-4 text-right">পরিমাণ (টাকা)</th>
+                                    <th class="p-4">স্ট্যাটাস</th>
+                                    <th class="p-4">তারিখ</th>
+                                    ${isAdmin ? '<th class="p-4 text-right">এডমিন অ্যাকশন</th>' : ''}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${filtered.length ? filtered.map(c => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-4">
+                                            <div class="font-bold text-slate-900">${c.memberName}</div>
+                                            <div class="text-xs text-emerald-700 font-medium">${c.memberId}</div>
+                                        </td>
+                                        <td class="p-4 font-medium">${this.getMonthName(c.month)}</td>
+                                        <td class="p-4">${c.year}</td>
+                                        <td class="p-4 text-right font-bold text-slate-900">৳ ${Number(c.amount).toLocaleString()}</td>
+                                        <td class="p-4">
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${c.status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">
+                                                ${c.status==='paid'?'পরিশোধিত':'বকেয়া'}
+                                            </span>
+                                        </td>
+                                        <td class="p-4 text-slate-500 whitespace-nowrap">${c.date || '—'}</td>
+                                        ${isAdmin ? `
+                                            <td class="p-4 text-right whitespace-nowrap space-x-1">
+                                                <button onclick="app.toggleChandaStatus('${c.id}')" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">${c.status==='paid'?'বকেয়া করুন':'পরিশোধিত করুন'}</button>
+                                                <button onclick="app.deleteChanda('${c.id}')" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold">মুছুন</button>
+                                            </td>
+                                        ` : ''}
+                                    </tr>
+                                `).join('') : `<tr><td colspan="${isAdmin?7:6}" class="p-8 text-center text-slate-500">কোনো চাঁদার রেকর্ড পাওয়া যায়নি।</td></tr>`}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            addChanda(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                const memberId = fd.get('memberId');
+                const member = this.data.members.find(m => m.memberId === memberId);
+                const month = fd.get('month');
+                const year = fd.get('year');
+                const amount = Number(fd.get('amount')) || 0;
+                const status = fd.get('status');
+                const date = fd.get('date') || (status === 'paid' ? new Date().toISOString().slice(0, 10) : '');
+
+                if (!this.data.chanda) this.data.chanda = [];
+                this.data.chanda.unshift({
+                    id: 'ch' + Date.now(),
+                    memberId: member ? member.memberId : memberId,
+                    memberName: member ? member.name : memberId,
+                    month, year, amount, status, date
+                });
+
+                // Automatically record in Income-Expense if Paid
+                if (status === 'paid') {
+                    this.data.transactions.push({
+                        id: 't_ch_' + Date.now(),
+                        type: 'income',
+                        category: 'মাসিক চাঁদা',
+                        description: `${member ? member.name : memberId} (${this.getMonthName(month)} ${year})`,
+                        memberId: member ? member.memberId : memberId,
+                        amount,
+                        date: date || new Date().toISOString().slice(0, 10),
+                        month: `${year}-${month}`,
+                        year: String(year)
+                    });
+                }
+
+                this.saveData();
+                this.toast('মাসিক চাঁদা সফলভাবে যুক্ত হয়েছে!');
+                e.target.reset();
+                this.renderCurrentView();
+            }
+
+            toggleChandaStatus(id) {
+                if (!this.requireAdmin()) return;
+                const c = (this.data.chanda || []).find(x => x.id === id);
+                if (!c) return;
+                c.status = c.status === 'paid' ? 'due' : 'paid';
+                if (c.status === 'paid' && !c.date) {
+                    c.date = new Date().toISOString().slice(0, 10);
+                }
+                this.saveData();
+                this.toast(`স্ট্যাটাস পরিবর্তন করে "${c.status === 'paid' ? 'পরিশোধিত' : 'বকেয়া'}" করা হয়েছে।`);
+                this.renderCurrentView();
+            }
+
+            deleteChanda(id) {
+                if (!this.requireAdmin()) return;
+                this.confirmAction('চাঁদা এন্ট্রি মুছুন', 'আপনি কি এই মাসিক চাঁদার রেকর্ডটি মুছে ফেলতে চান?', () => {
+                    this.data.chanda = (this.data.chanda || []).filter(x => x.id !== id);
+                    this.saveData();
+                    this.toast('চাঁদার রেকর্ড মুছে ফেলা হয়েছে।');
+                    this.renderCurrentView();
+                });
+            }
+
+            // Album Storage Calculation Helper
+            getAlbumStats() {
+                const list = this.data.album || [];
+                const usedMB = list.reduce((sum, item) => sum + (Number(item.sizeMB) || 0), 0);
+                const remainingMB = Math.max(0, this.ALBUM_QUOTA_MB - usedMB);
+                const percent = Math.min(100, (usedMB / this.ALBUM_QUOTA_MB) * 100);
+                return {
+                    count: list.length,
+                    usedMB: usedMB.toFixed(2),
+                    usedGB: (usedMB / 1024).toFixed(3),
+                    remainingMB: remainingMB.toFixed(2),
+                    remainingGB: (remainingMB / 1024).toFixed(2),
+                    percent: percent.toFixed(1)
+                };
+            }
+
+            renderStorageBarHTML() {
+                const st = this.getAlbumStats();
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 mb-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-xl bg-emerald-100 text-emerald-700"><i data-lucide="hard-drive" class="w-5 h-5"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base">ক্লাউড স্টোরেজ ধারণক্ষমতা (৫ জিবি)</h3>
+                                    <p class="text-xs text-slate-500">মোট ছবি: <strong>${st.count}</strong> টি</p>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="text-sm font-bold text-emerald-700">${st.usedMB} MB</span>
+                                <span class="text-xs text-slate-500"> / 5.00 GB (5120 MB) ব্যবহৃত</span>
+                            </div>
+                        </div>
+                        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                            <div class="h-full bg-gradient-to-r from-emerald-500 to-emerald-700 rounded-full transition-all duration-500" style="width: ${Math.max(1, Number(st.percent))}%"></div>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between text-xs text-slate-500 mt-2 gap-2">
+                            <span>ব্যবহৃত: <strong>${st.percent}%</strong> (${st.usedGB} GB)</span>
+                            <span>ফাঁকা জায়গা: <strong class="text-emerald-700">${st.remainingGB} GB (${st.remainingMB} MB)</strong></span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // MEMORY PHOTO ALBUM VIEW
+            viewAlbum() {
+                const list = this.data.album || [];
+                const categories = ['ফুটবল টুর্নামেন্ট', 'পিকনিক', 'পুরস্কার বিতরণী', 'বার্ষিক অনুষ্ঠান', 'পুরনো স্মৃতি'];
+                const filtered = this.albumFilter ? list.filter(a => a.category === this.albumFilter) : list;
+                const isAdmin = this.currentUser?.role === 'admin';
+
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                        <div>
+                            <h2 class="text-2xl font-bold text-navy-900 flex items-center gap-2">
+                                <i data-lucide="images" class="w-6 h-6 text-emerald-600"></i> স্মৃতি এলবাম (Memory Album)
+                            </h2>
+                            <p class="text-sm text-slate-500">উত্তর বাখরিয়া স্পোর্টিং ক্লাবের স্মৃতি বিজড়িত ছবির সংগ্রহ</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select onchange="app.albumFilter=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none bg-white">
+                                <option value="">সকল ক্যাটাগরি</option>
+                                ${categories.map(c => `<option value="${c}" ${this.albumFilter===c?'selected':''}>${c}</option>`).join('')}
+                            </select>
+                            ${isAdmin ? `<button onclick="app.adminTab='album'; app.navigate('admin')" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-1.5 shadow"><i data-lucide="upload" class="w-4 h-4"></i> ছবি আপলোড করুন</button>` : ''}
+                        </div>
+                    </div>
+
+                    ${this.renderStorageBarHTML()}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${filtered.length ? filtered.map((photo) => {
+                            const realIdx = list.findIndex(p => p.id === photo.id);
+                            return `
+                                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden group hover:shadow-md transition flex flex-col">
+                                    <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden cursor-pointer" onclick="app.openLightbox(${realIdx})">
+                                        <img src="${photo.url}" onerror="this.src='https://placehold.co/800x600/065f46/ffffff?text=Memory+Photo'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" alt="${photo.title}">
+                                        <span class="absolute top-3 left-3 bg-navy-900/80 backdrop-blur-sm text-amber-300 text-xs font-bold px-2.5 py-1 rounded-full">${photo.category}</span>
+                                        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">
+                                            <span class="opacity-0 group-hover:opacity-100 bg-white/90 text-navy-900 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow transition">
+                                                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> বড় করে দেখুন
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 leading-snug">${photo.title}</h3>
+                                            <div class="flex items-center justify-between text-xs text-slate-500 mt-2">
+                                                <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${photo.date}</span>
+                                                <span class="bg-slate-100 px-2 py-0.5 rounded font-medium">${Number(photo.sizeMB).toFixed(2)} MB</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-100">
+                                            <a href="${photo.url}" download="${photo.title}.jpg" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+                                                <i data-lucide="download" class="w-3.5 h-3.5"></i> ডাউনলোড
+                                            </a>
+                                            ${isAdmin ? `<button onclick="app.deleteAlbumPhoto('${photo.id}')" class="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> মুছুন</button>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('') : '<div class="col-span-full bg-white p-10 rounded-2xl text-center text-slate-500 border border-slate-100">এই ক্যাটাগরিতে এখনো কোনো ছবি নেই।</div>'}
+                    </div>
+                `;
+            }
+
+            openLightbox(idx) {
+                const list = this.data.album || [];
+                if (!list[idx]) return;
+                this.lightboxIndex = idx;
+                const p = list[idx];
+                document.getElementById('lightbox-img').src = p.url;
+                document.getElementById('lightbox-title').textContent = p.title;
+                document.getElementById('lightbox-meta').textContent = `${p.category} • ${p.date} • ${Number(p.sizeMB).toFixed(2)} MB`;
+                document.getElementById('lightbox-download').href = p.url;
+
+                const delBtn = document.getElementById('lightbox-delete-btn');
+                if (this.currentUser?.role === 'admin') {
+                    delBtn.classList.remove('hidden');
+                    delBtn.onclick = () => {
+                        this.closeLightbox();
+                        this.deleteAlbumPhoto(p.id);
+                    };
+                } else {
+                    delBtn.classList.add('hidden');
+                }
+
+                const modal = document.getElementById('lightbox-modal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                lucide.createIcons();
+            }
+
+            closeLightbox() {
+                const modal = document.getElementById('lightbox-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            prevLightbox() {
+                const list = this.data.album || [];
+                if (!list.length) return;
+                this.openLightbox((this.lightboxIndex - 1 + list.length) % list.length);
+            }
+
+            nextLightbox() {
+                const list = this.data.album || [];
+                if (!list.length) return;
+                this.openLightbox((this.lightboxIndex + 1) % list.length);
+            }
+
+            handleAlbumUpload(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                const title = fd.get('title').trim();
+                const category = fd.get('category');
+                const date = fd.get('date') || new Date().toISOString().slice(0, 10);
+                const filesInput = e.target.querySelector('input[type="file"]');
+                const files = filesInput ? Array.from(filesInput.files) : [];
+
+                if (!this.data.album) this.data.album = [];
+
+                if (files.length === 0) {
+                    const url = fd.get('url')?.trim();
+                    if (!url) {
+                        this.toast('অনুগ্রহ করে ছবি নির্বাচন করুন অথবা ছবির লিংক দিন!', 'error');
+                        return;
+                    }
+                    this.data.album.unshift({
+                        id: 'al' + Date.now(),
+                        title,
+                        category,
+                        date,
+                        sizeMB: Number((Math.random() * 3 + 1.5).toFixed(2)),
+                        url
+                    });
+                    this.saveData();
+                    this.toast('নতুন স্মৃতির ছবি যুক্ত হয়েছে!');
+                    e.target.reset();
+                    this.renderCurrentView();
+                    return;
+                }
+
+                let processed = 0;
+                files.forEach((file, idx) => {
+                    const fileMB = Math.max(0.1, file.size / (1024 * 1024));
+                    const stats = this.getAlbumStats();
+                    if (Number(stats.usedMB) + fileMB > this.ALBUM_QUOTA_MB) {
+                        this.toast('৫ জিবি স্টোরেজ সীমা অতিক্রম করেছে!', 'error');
+                        return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        this.data.album.unshift({
+                            id: 'al' + Date.now() + '_' + idx,
+                            title: files.length > 1 ? `${title} (${idx + 1})` : title,
+                            category,
+                            date,
+                            sizeMB: Number(fileMB.toFixed(2)),
+                            url: ev.target.result
+                        });
+                        processed++;
+                        if (processed === files.length) {
+                            this.saveData();
+                            this.toast(`${processed} টি ছবি সফলভাবে এলবামে যুক্ত হয়েছে!`);
+                            e.target.reset();
+                            this.renderCurrentView();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            deleteAlbumPhoto(id) {
+                if (!this.requireAdmin()) return;
+                this.confirmAction('ছবি মুছুন', 'আপনি কি স্মৃতি এলবাম থেকে এই ছবিটি মুছে ফেলতে চান?', () => {
+                    this.data.album = (this.data.album || []).filter(p => p.id !== id);
+                    this.saveData();
+                    this.toast('ছবিটি মুছে ফেলা হয়েছে।');
+                    this.renderCurrentView();
+                });
+            }
+
+            // 1. HOME VIEW
+            viewHome() {
+                const totals = this.getFinanceTotals();
+                const approvedCount = this.data.members.filter(m => m.status === 'approved').length;
+                const s = this.data.slides[this.currentSlide] || this.data.slides[0] || {
+                    image: 'https://placehold.co/1200x450/065f46/ffffff?text=NBSC',
+                    title: 'উত্তর বাখরিয়া স্পোর্টিং ক্লাব',
+                    subtitle: 'ক্রীড়া ও সমাজসেবায় আমরা ঐক্যবদ্ধ'
+                };
+
+                return `
+                    <!-- Photo Flash / Hero Slider -->
+                    <section class="relative rounded-2xl overflow-hidden shadow-xl bg-navy-900 mb-8 group">
+                        <img id="hero-slide-img" src="${s.image}" onerror="this.src='https://placehold.co/1200x450/065f46/ffffff?text=NBSC'" class="w-full h-56 sm:h-72 md:h-96 object-cover opacity-80 transition duration-500" alt="Slide">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/30 to-transparent flex flex-col justify-end p-5 md:p-10">
+                            <h2 id="hero-slide-title" class="text-xl sm:text-3xl md:text-4xl font-bold text-white drop-shadow">${s.title}</h2>
+                            <p id="hero-slide-sub" class="text-sm sm:text-base text-emerald-100 mt-1 max-w-2xl">${s.subtitle}</p>
+                        </div>
+                        <button onclick="app.changeSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-emerald-600 transition"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                        <button onclick="app.changeSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/40 text-white hover:bg-emerald-600 transition"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                    </section>
+
+                    <!-- Quick Summary Cards -->
+                    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+                            <div class="p-3 rounded-xl bg-emerald-100 text-emerald-700"><i data-lucide="users" class="w-6 h-6"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">মোট সদস্য</p>
+                                <p class="text-xl font-bold text-slate-900">${approvedCount} জন</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+                            <div class="p-3 rounded-xl bg-blue-100 text-blue-700"><i data-lucide="wallet" class="w-6 h-6"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">বর্তমান তহবিল</p>
+                                <p class="text-xl font-bold text-slate-900">৳ ${totals.balance.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+                            <div class="p-3 rounded-xl bg-green-100 text-green-700"><i data-lucide="trending-up" class="w-6 h-6"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">চলতি মাসের আয়</p>
+                                <p class="text-xl font-bold text-emerald-700">৳ ${totals.monthIncome.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+                            <div class="p-3 rounded-xl bg-red-100 text-red-700"><i data-lucide="trending-down" class="w-6 h-6"></i></div>
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">চলতি মাসের ব্যয়</p>
+                                <p class="text-xl font-bold text-red-600">৳ ${totals.monthExpense.toLocaleString()}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Memory Album Quick Banner on Home -->
+                    <section class="mb-8 bg-gradient-to-r from-navy-900 via-emerald-900 to-navy-900 rounded-2xl p-6 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-700/40">
+                        <div class="flex items-center gap-4">
+                            <div class="p-3.5 rounded-2xl bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                                <i data-lucide="images" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold">স্মৃতি বিজড়িত ছবির এলবাম (৫ জিবি)</h3>
+                                <p class="text-xs sm:text-sm text-emerald-100">ক্লাবের টুর্নামেন্ট, পিকনিক ও সকল স্মৃতিময় মুহূর্ত এক জায়গায় দেখুন।</p>
+                            </div>
+                        </div>
+                        <button onclick="app.navigate('album')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold text-sm transition shadow whitespace-nowrap">
+                            এলবাম দেখুন
+                        </button>
+                    </section>
+
+                    <!-- Upcoming Activities & Notice Board + Quick Actions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                                    <i data-lucide="bell-ring" class="w-5 h-5 text-amber-500"></i>
+                                    আগাম কার্যক্রম ও নোটিশ বোর্ড
+                                </h3>
+                            </div>
+                            <div class="space-y-4">
+                                ${this.data.notices.length ? this.data.notices.map(n => `
+                                    <div class="p-4 rounded-xl bg-slate-50 border-l-4 border-emerald-600 hover:bg-emerald-50/40 transition">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                            <h4 class="font-bold text-slate-900">${n.title}</h4>
+                                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-medium">${n.date}</span>
+                                        </div>
+                                        <p class="text-sm text-slate-600">${n.description}</p>
+                                    </div>
+                                `).join('') : '<p class="text-slate-500 text-sm">বর্তমানে কোনো নোটিশ নেই।</p>'}
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-emerald-800 to-navy-900 text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">ক্লাবের সদস্য হতে চান?</h3>
+                                <p class="text-sm text-emerald-100 mb-6">উত্তর বাখরিয়া স্পোর্টিং ক্লাবের একজন গর্বিত সদস্য হিসেবে নিবন্ধন করুন এবং সমাজ ও ক্রীড়া উন্নয়নে অংশ নিন।</p>
+                            </div>
+                            <div class="space-y-3">
+                                <button onclick="app.navigate('register')" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-navy-900 font-bold transition shadow">সদস্য রেজিস্ট্রেশন করুন</button>
+                                <button onclick="app.navigate('finance')" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-medium transition">আয়-ব্যয় হিসাব দেখুন</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. COMMITTEE VIEW
+            viewCommittee() {
+                return `
+                    <div class="mb-6">
+                        <h2 class="text-2xl font-bold text-navy-900 flex items-center gap-2"><i data-lucide="award" class="w-6 h-6 text-emerald-600"></i> কার্যনির্বাহী কমিটি</h2>
+                        <p class="text-sm text-slate-500">উত্তর বাখরিয়া স্পোর্টিং ক্লাব</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        ${this.data.committee.map(c => `
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-md transition text-center p-6">
+                                <img src="${c.photo}" onerror="this.src='https://placehold.co/300x300/065f46/ffffff?text=Member'" class="w-28 h-28 rounded-full mx-auto object-cover border-4 border-emerald-100 mb-4" alt="${c.name}">
+                                <h3 class="text-lg font-bold text-slate-900">${c.name}</h3>
+                                <p class="text-sm font-semibold text-emerald-700 bg-emerald-50 inline-block px-3 py-0.5 rounded-full my-1">${c.designation}</p>
+                                <p class="text-sm text-slate-600 mt-2 flex items-center justify-center gap-1.5">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${c.mobile}
+                                </p>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // 3. GENERAL MEMBERS VIEW
+            viewMembers() {
+                const approved = this.data.members.filter(m => m.status === 'approved');
+                const filtered = approved.filter(m => {
+                    const matchQ = !this.searchQuery || m.name.includes(this.searchQuery) || m.memberId.toLowerCase().includes(this.searchQuery.toLowerCase()) || m.mobile.includes(this.searchQuery);
+                    const matchB = !this.bloodFilter || m.bloodGroup === this.bloodFilter;
+                    return matchQ && matchB;
+                });
+
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-navy-900 flex items-center gap-2"><i data-lucide="users" class="w-6 h-6 text-emerald-600"></i> সাধারণ সদস্য তালিকা</h2>
+                            <p class="text-sm text-slate-500">মোট অনুমোদিত সদস্য: ${approved.length} জন</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" placeholder="নাম, আইডি বা মোবাইল খুঁজুন..." value="${this.searchQuery}" oninput="app.searchQuery=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <select onchange="app.bloodFilter=this.value; app.renderCurrentView()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+                                <option value="">সব রক্তের গ্রুপ</option>
+                                ${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b => `<option value="${b}" ${this.bloodFilter===b?'selected':''}>${b}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${filtered.length ? filtered.map(m => `
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center gap-4">
+                                <img src="${m.photo}" onerror="this.src='https://placehold.co/150x150/059669/ffffff?text=Member'" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-200 flex-shrink-0">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${m.memberId}</span>
+                                        <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">${m.bloodGroup}</span>
+                                    </div>
+                                    <h3 class="font-bold text-slate-900 truncate mt-1">${m.name}</h3>
+                                    <p class="text-xs text-slate-500 truncate">${m.village}, ${m.thana}</p>
+                                    <p class="text-xs text-slate-600 mt-0.5 font-medium">${m.mobile}</p>
+                                </div>
+                            </div>
+                        `).join('') : '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-slate-500">কোনো সদস্য পাওয়া যায়নি।</div>'}
+                    </div>
+                `;
+            }
+
+            // 4. PUBLIC INCOME-EXPENSE VIEW
+            viewFinance() {
+                const totals = this.getFinanceTotals();
+                const nowMonth = new Date().toISOString().slice(0, 7);
+                const nowYear = String(new Date().getFullYear());
+                const filtered = this.data.transactions.filter(t => this.financeTab === 'monthly' ? t.month === nowMonth : t.year === nowYear);
+                let tabInc = 0, tabExp = 0;
+                filtered.forEach(t => t.type === 'income' ? tabInc += Number(t.amount) : tabExp += Number(t.amount));
+
+                return `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-navy-900 flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-6 h-6 text-emerald-600"></i> আয়-ব্যয় হিসাব</h2>
+                            <p class="text-sm text-slate-500">ক্লাবের সর্বজনীন ও স্বচ্ছ হিসাব বিবরণী</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="app.navigate('chanda')" class="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow transition">সদস্যদের মাসিক চাঁদা</button>
+                            <div class="flex bg-slate-200 p-1 rounded-xl">
+                                <button onclick="app.financeTab='monthly'; app.renderCurrentView()" class="px-4 py-1.5 rounded-lg text-sm font-bold transition ${this.financeTab==='monthly'?'bg-white text-emerald-700 shadow':'text-slate-600'}">মাসিক আকারে</button>
+                                <button onclick="app.financeTab='yearly'; app.renderCurrentView()" class="px-4 py-1.5 rounded-lg text-sm font-bold transition ${this.financeTab==='yearly'?'bg-white text-emerald-700 shadow':'text-slate-600'}">বার্ষিক আকারে</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm">
+                            <p class="text-xs text-slate-500">${this.financeTab==='monthly'?'এই মাসের':'এই বছরের'} মোট আয়</p>
+                            <p class="text-2xl font-bold text-emerald-700">৳ ${tabInc.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-red-100 shadow-sm">
+                            <p class="text-xs text-slate-500">${this.financeTab==='monthly'?'এই মাসের':'এই বছরের'} মোট ব্যয়</p>
+                            <p class="text-2xl font-bold text-red-600">৳ ${tabExp.toLocaleString()}</p>
+                        </div>
+                        <div class="bg-navy-900 text-white p-5 rounded-2xl shadow-sm">
+                            <p class="text-xs text-slate-300">সর্বমোট বর্তমান তহবিল</p>
+                            <p class="text-2xl font-bold text-amber-400">৳ ${totals.balance.toLocaleString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-600 font-bold border-b">
+                                <tr>
+                                    <th class="p-4">তারিখ</th>
+                                    <th class="p-4">ধরন</th>
+                                    <th class="p-4">বিভাগ</th>
+                                    <th class="p-4">বিবরণ</th>
+                                    <th class="p-4 text-right">পরিমাণ (টাকা)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${filtered.map(t => `
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="p-4 whitespace-nowrap">${t.date}</td>
+                                        <td class="p-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${t.type==='income'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-800'}">${t.type==='income'?'আয়':'ব্যয়'}</span></td>
+                                        <td class="p-4 font-medium">${t.category}</td>
+                                        <td class="p-4 text-slate-600">${t.description}</td>
+                                        <td class="p-4 text-right font-bold ${t.type==='income'?'text-emerald-700':'text-red-600'}">${t.type==='income'?'+':'-'} ৳ ${Number(t.amount).toLocaleString()}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            // 5. REGISTRATION VIEW
+            viewRegister() {
+                return `
+                    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                        <h2 class="text-2xl font-bold text-navy-900 mb-1">নতুন সদস্য রেজিস্ট্রেশন</h2>
+                        <p class="text-sm text-slate-500 mb-6">উত্তর বাখরিয়া স্পোর্টিং ক্লাবের সদস্য ফর্ম (এডমিন অনুমোদনের পর সক্রিয় হবে)</p>
+                        <form onsubmit="app.handleRegister(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium mb-1">নাম *</label><input name="name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">পিতার নাম *</label><input name="fatherName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">মাতার নাম *</label><input name="motherName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">বাড়ির নাম *</label><input name="houseName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">গ্রাম *</label><input name="village" value="উত্তর বাখরিয়া" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">পোস্ট *</label><input name="post" value="চরচান্দিয়া" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">থানা *</label><input name="thana" value="সোনাগাজী" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">জেলা *</label><input name="district" value="ফেনী" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">রক্তের গ্রুপ *</label>
+                                <select name="bloodGroup" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                                    ${['A+','A-','B+','B-','AB+','AB-','O+','O-'].map(b => `<option value="${b}">${b}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div><label class="block text-sm font-medium mb-1">মোবাইল নম্বর (ইউজার আইডি) *</label><input name="mobile" required pattern="^(\+?88)?01[3-9]\d{8}$" title="সঠিক বাংলাদেশী মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)" placeholder="01XXXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">পাসওয়ার্ড *</label><input type="password" name="password" required class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div><label class="block text-sm font-medium mb-1">ছবির লিংক (ঐচ্ছিক)</label><input name="photo" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none"></div>
+                            <div class="md:col-span-2 mt-2">
+                                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow transition">আবেদন জমা দিন</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+            }
+
+            handleRegister(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                let mobile = fd.get('mobile').trim().replace(/[\s-]/g, '');
+                if (mobile.startsWith('+88')) mobile = mobile.slice(3);
+                else if (mobile.startsWith('88')) mobile = mobile.slice(2);
+                if (!/^01[3-9]\d{8}$/.test(mobile)) {
+                    this.toast('সঠিক বাংলাদেশী মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)!', 'error');
+                    return;
+                }
+                if (this.data.members.some(m => m.mobile === mobile)) {
+                    this.toast('এই মোবাইল নম্বর দিয়ে ইতোমধ্যে রেজিস্ট্রেশন করা হয়েছে!', 'error');
+                    return;
+                }
+                const nextNum = 1001 + this.data.members.length;
+                const memberId = `NBSC-${nextNum}`;
+                const newMember = {
+                    id: 'm' + Date.now(),
+                    memberId,
+                    name: fd.get('name'), fatherName: fd.get('fatherName'), motherName: fd.get('motherName'),
+                    houseName: fd.get('houseName'), village: fd.get('village'), post: fd.get('post'),
+                    thana: fd.get('thana'), district: fd.get('district'), bloodGroup: fd.get('bloodGroup'),
+                    mobile, password: fd.get('password'),
+                    photo: fd.get('photo') || `https://placehold.co/200x200/059669/ffffff?text=${memberId}`,
+                    status: 'pending'
+                };
+                this.data.members.push(newMember);
+                this.saveData();
+                this.toast(`রেজিস্ট্রেশন সফল! আপনার সদস্য নম্বর: ${memberId}। এডমিন অনুমোদনের জন্য অপেক্ষা করুন।`);
+                e.target.reset();
+                this.navigate('home');
+            }
+
+            // 6. LOGIN VIEW
+            viewLogin() {
+                return `
+                    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-100 p-6 md:p-8 mt-6">
+                        <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white p-1 border-2 border-amber-400 shadow flex items-center justify-center overflow-hidden">
+                            ${this.getLogoMarkup()}
+                        </div>
+                        <h2 class="text-2xl font-bold text-center text-navy-900 mb-2">লগইন</h2>
+                        <p class="text-xs text-center text-slate-500 mb-6">সদস্য (বাংলাদেশী মোবাইল নম্বর) অথবা এডমিন ইউজার আইডি দিয়ে লগইন করুন</p>
+                        <form onsubmit="app.handleLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">ইউজার আইডি / মোবাইল নম্বর</label>
+                                <input name="username" required placeholder="01XXXXXXXXX" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">পাসওয়ার্ড</label>
+                                <input type="password" name="password" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow transition">প্রবেশ করুন</button>
+                        </form>
+                    </div>
+                `;
+            }
+
+            handleLogin(e) {
+                e.preventDefault();
+                const fd = new FormData(e.target);
+                let u = fd.get('username').trim();
+                const p = fd.get('password').trim();
+
+                const normalizedMobile = u.replace(/[\s-]/g, '').replace(/^(\+?88)/, '');
+                const admin = this.data.admins.find(a => a.username === u && a.password === p);
+                if (admin) {
+                    this.currentUser = { role: 'admin', user: admin };
+                    this.renderHeaderAuth();
+                    this.toast('এডমিন প্যানেলে স্বাগতম!');
+                    this.navigate('admin');
+                    return;
+                }
+                const member = this.data.members.find(m => (m.mobile === u || m.mobile === normalizedMobile) && m.password === p);
+                if (member) {
+                    if (member.status !== 'approved') {
+                        this.toast('আপনার অ্যাকাউন্টটি এখনো এডমিন অনুমোদনের অপেক্ষায় আছে।', 'error');
+                        return;
+                    }
+                    this.currentUser = { role: 'member', user: member };
+                    this.renderHeaderAuth();
+                    this.toast(`স্বাগতম, ${member.name}!`);
+                    this.navigate('profile');
+                    return;
+                }
+                this.toast('ভুল ইউজার আইডি অথবা পাসওয়ার্ড!', 'error');
+            }
+
+            logout() {
+                this.currentUser = null;
+                this.renderHeaderAuth();
+                this.toast('সফলভাবে লগআউট হয়েছে।');
+                this.navigate('home');
+            }
+
+            // 7. MEMBER PROFILE VIEW
+            viewProfile() {
+                if (!this.currentUser || this.currentUser.role !== 'member') return this.viewLogin();
+                const m = this.currentUser.user;
+                const myPayments = this.data.transactions.filter(t => t.memberId === m.memberId);
+                return `
+                    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6 md:p-8">
+                        <div class="flex flex-col sm:flex-row items-center gap-6 border-b pb-6 mb-6">
+                            <img src="${m.photo}" onerror="this.src='https://placehold.co/200x200/059669/ffffff?text=Member'" class="w-24 h-24 rounded-full object-cover border-4 border-emerald-200">
+                            <div class="text-center sm:text-left">
+                                <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${m.memberId}</span>
+                                <h2 class="text-2xl font-bold text-navy-900 mt-1">${m.name}</h2>
+                                <p class="text-sm text-slate-600">${m.houseName}, ${m.village}, ${m.thana}, ${m.district}</p>
+                                <p class="text-sm text-emerald-700 font-semibold mt-1">রক্তের গ্রুপ: ${m.bloodGroup} | মোবাইল: ${m.mobile}</p>
+                            </div>
+                        </div>
+                        <h3 class="text-lg font-bold mb-3">আমার চাঁদার ইতিহাস</h3>
+                        ${myPayments.length ? `
+                            <div class="overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50"><tr><th class="p-3 text-left">তারিখ</th><th class="p-3 text-left">বিবরণ</th><th class="p-3 text-right">পরিমাণ</th></tr></thead>
+                            <tbody>${myPayments.map(p => `<tr class="border-t"><td class="p-3">${p.date}</td><td class="p-3">${p.description}</td><td class="p-3 text-right font-bold text-emerald-700">৳ ${p.amount}</td></tr>`).join('')}</tbody></table></div>
+                        ` : '<p class="text-sm text-slate-500">এখনো কোনো চাঁদা এন্ট্রি নেই।</p>'}
+                        <div class="mt-6 pt-5 border-t border-slate-100 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-navy-900">স্মৃতি এলবাম (Memory Album)</h4>
+                                <p class="text-xs text-slate-500">ক্লাবের ৫ জিবি ছবির সংগ্রহশালা ঘুরে দেখুন</p>
+                            </div>
+                            <button onclick="app.navigate('album')" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 transition">এলবাম খুলুন</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 8. ADMIN DASHBOARD
+            viewAdmin() {
+                const tabs = [
+                    { id: 'overview', label: 'ড্যাশবোর্ড' },
+                    { id: 'chanda', label: 'মাসিক চাঁদা হিসাব' },
+                    { id: 'album', label: 'স্মৃতি এলবাম (৫ জিবি)' },
+                    { id: 'members', label: 'সদস্য অনুমোদন' },
+                    { id: 'finance', label: 'হিসাব এন্ট্রি' },
+                    { id: 'committee', label: 'কমিটি ম্যানেজার' },
+                    { id: 'content', label: 'স্লাইড, নিউজ ও নোটিশ' },
+                    { id: 'menus', label: 'মেনুবার তৈরি' },
+                    { id: 'settings', label: 'লোগো ও সেটিংস' },
+                    { id: 'admins', label: `এডমিন (${this.data.admins.length}/5)` }
+                ];
+                let body = '';
+                if (this.adminTab === 'overview') {
+                    const totals = this.getFinanceTotals();
+                    const approvedCount = this.data.members.filter(m => m.status === 'approved').length;
+                    const pendingCount = this.data.members.filter(m => m.status === 'pending').length;
+                    body = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                            <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                                <p class="text-xs text-emerald-700 font-medium">মোট অনুমোদিত সদস্য</p>
+                                <p class="text-2xl font-bold text-emerald-900">${approvedCount} জন</p>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                                <p class="text-xs text-amber-700 font-medium">অপেক্ষমাণ (Pending) আবেদন</p>
+                                <p class="text-2xl font-bold text-amber-900">${pendingCount} জন</p>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                                <p class="text-xs text-blue-700 font-medium">মোট তহবিল</p>
+                                <p class="text-2xl font-bold text-blue-900">৳ ${totals.balance.toLocaleString()}</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl">
+                                <p class="text-xs text-slate-600 font-medium">কমিটি সদস্য</p>
+                                <p class="text-2xl font-bold text-slate-900">${this.data.committee.length} জন</p>
+                            </div>
+                        </div>
+                        <div class="text-sm text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            উপরের ট্যাবগুলো ব্যবহার করে আপনি মাসিক চাঁদা, স্মৃতি এলবাম, সদস্য অনুমোদন, আয়-ব্যয় হিসাব, কমিটি, নিউজ, নোটিশ, মেনুবার, লোগো এবং এডমিন পরিচালনা করতে পারবেন।
+                        </div>
+                    `;
+                } else if (this.adminTab === 'chanda') {
+                    const approved = this.data.members.filter(m => m.status === 'approved');
+                    const list = this.data.chanda || [];
+                    body = `
+                        <form onsubmit="app.addChanda(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                            <div class="md:col-span-3 lg:col-span-6">
+                                <h4 class="font-bold text-navy-900 text-sm">নতুন মাসিক চাঁদা এন্ট্রি করুন (পরিশোধিত হলে স্বয়ংক্রিয়ভাবে আয়-ব্যয় হিসাবে যুক্ত হবে)</h4>
+                            </div>
+                            <select name="memberId" required class="px-3 py-2 rounded-lg border bg-white text-sm">
+                                ${approved.map(m => `<option value="${m.memberId}">${m.name} (${m.memberId})</option>`).join('')}
+                            </select>
+                            <select name="month" required class="px-3 py-2 rounded-lg border bg-white text-sm">
+                                ${BENGALI_MONTHS.map(m => `<option value="${m.num}">${m.name}</option>`).join('')}
+                            </select>
+                            <select name="year" required class="px-3 py-2 rounded-lg border bg-white text-sm">
+                                <option value="2026" selected>2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2027">2027</option>
+                            </select>
+                            <input name="amount" type="number" required value="500" placeholder="টাকা" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <select name="status" required class="px-3 py-2 rounded-lg border bg-white text-sm">
+                                <option value="paid">পরিশোধিত</option>
+                                <option value="due">বকেয়া</option>
+                            </select>
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg px-4 py-2 text-sm shadow">সংরক্ষণ</button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 border-b"><tr><th class="p-3">সদস্য</th><th class="p-3">মাস / বছর</th><th class="p-3 text-right">পরিমাণ</th><th class="p-3">স্ট্যাটাস</th><th class="p-3 text-right">পদক্ষেপ</th></tr></thead>
+                                <tbody class="divide-y">
+                                    ${list.map(c => `
+                                        <tr>
+                                            <td class="p-3"><strong>${c.memberName}</strong> <span class="text-xs text-slate-500">(${c.memberId})</span></td>
+                                            <td class="p-3">${this.getMonthName(c.month)} ${c.year}</td>
+                                            <td class="p-3 text-right font-bold">৳ ${Number(c.amount).toLocaleString()}</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${c.status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${c.status==='paid'?'পরিশোধিত':'বকেয়া'}</span></td>
+                                            <td class="p-3 text-right space-x-1">
+                                                <button onclick="app.toggleChandaStatus('${c.id}')" class="px-2 py-1 bg-blue-600 text-white rounded text-xs font-bold">${c.status==='paid'?'বকেয়া':'পরিশোধ'}</button>
+                                                <button onclick="app.deleteChanda('${c.id}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs font-bold">মুছুন</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else if (this.adminTab === 'settings') {
+                    body = `
+                        <div class="max-w-xl bg-slate-50 border border-slate-200 rounded-2xl p-6">
+                            <h3 class="text-lg font-bold text-navy-900 mb-2 flex items-center gap-2"><i data-lucide="image" class="w-5 h-5 text-emerald-600"></i> ক্লাবের লোগো পরিবর্তন করুন</h3>
+                            <p class="text-sm text-slate-500 mb-5">শুধুমাত্র এডমিন নতুন লোগো আপলোড করতে পারবেন। এটি হেডার, ফুটার ও লগইন পেজে সাথে সাথে পরিবর্তন হবে।</p>
+                            <div class="flex items-center gap-5 mb-6">
+                                <div class="w-24 h-24 rounded-full bg-white p-1.5 border-2 border-amber-400 shadow flex items-center justify-center overflow-hidden">
+                                    ${this.getLogoMarkup()}
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer shadow transition">
+                                        <i data-lucide="upload" class="w-4 h-4"></i> নতুন লোগো আপলোড করুন
+                                        <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="app.handleLogoUpload(event)" class="hidden">
+                                    </label>
+                                    <div>
+                                        <button onclick="app.resetLogo()" class="text-xs text-red-600 font-bold hover:underline">ডিফল্ট SVG লোগো পুনর্বহাল করুন</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (this.adminTab === 'album') {
+                    const list = this.data.album || [];
+                    body = `
+                        ${this.renderStorageBarHTML()}
+                        <form onsubmit="app.handleAlbumUpload(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div class="md:col-span-2 lg:col-span-3">
+                                <h4 class="font-bold text-navy-900 text-sm flex items-center gap-1.5"><i data-lucide="upload-cloud" class="w-4 h-4 text-emerald-600"></i> নতুন স্মৃতির ছবি আপলোড করুন (একসাথে একাধিক ছবি নির্বাচন করা যাবে)</h4>
+                            </div>
+                            <input name="title" required placeholder="ছবির শিরোনাম (যেমন: ফাইনাল খেলা ২০২৬)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <select name="category" required class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                                <option value="ফুটবল টুর্নামেন্ট">ফুটবল টুর্নামেন্ট</option>
+                                <option value="পিকনিক">পিকনিক</option>
+                                <option value="পুরস্কার বিতরণী">পুরস্কার বিতরণী</option>
+                                <option value="বার্ষিক অনুষ্ঠান">বার্ষিক অনুষ্ঠান</option>
+                                <option value="পুরনো স্মৃতি">পুরনো স্মৃতি</option>
+                            </select>
+                            <input name="date" type="date" value="${new Date().toISOString().slice(0, 10)}" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <input type="file" accept="image/*" multiple class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm">
+                            <input name="url" placeholder="অথবা ছবির সরাসরি লিংক (https://...)" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm">
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg px-4 py-2 text-sm transition shadow">এলবামে আপলোড করুন</button>
+                        </form>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${list.map((p, idx) => `
+                                <div class="border border-slate-200 rounded-xl p-2.5 flex items-center gap-3 bg-white">
+                                    <img src="${p.url}" onclick="app.openLightbox(${idx})" class="w-16 h-16 rounded-lg object-cover cursor-pointer flex-shrink-0" onerror="this.src='https://placehold.co/150x150/065f46/ffffff?text=Photo'">
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-bold text-sm text-slate-900 truncate">${p.title}</p>
+                                        <p class="text-xs text-slate-500">${p.category} • ${Number(p.sizeMB).toFixed(2)} MB</p>
+                                        <button onclick="app.deleteAlbumPhoto('${p.id}')" class="text-xs text-red-600 font-bold mt-1 hover:underline">মুছুন</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (this.adminTab === 'members') {
+                    body = `
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 border-b"><tr><th class="p-3">আইডি</th><th class="p-3">নাম</th><th class="p-3">মোবাইল নম্বর</th><th class="p-3">রক্তের গ্রুপ</th><th class="p-3">অবস্থা</th><th class="p-3 text-right">পদক্ষেপ</th></tr></thead>
+                                <tbody class="divide-y">
+                                    ${this.data.members.map(m => `
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="p-3 font-bold text-emerald-700">${m.memberId}</td>
+                                            <td class="p-3 font-medium text-slate-900">${m.name}</td>
+                                            <td class="p-3">${m.mobile}</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-50 text-red-700 font-bold text-xs">${m.bloodGroup || '—'}</span></td>
+                                            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${m.status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${m.status==='approved'?'অনুমোদিত':'পেন্ডিং'}</span></td>
+                                            <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                                                ${m.status==='pending' ? `<button onclick="app.approveMember('${m.id}')" class="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs">অনুমোদন</button>` : ''}
+                                                <button onclick="app.deleteMember('${m.id}')" class="px-2.5 py-1 bg-red-600 text-white rounded text-xs">মুছুন</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else if (this.adminTab === 'finance') {
+                    body = `
+                        <form onsubmit="app.addTransaction(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+                            <select name="type" required class="px-3 py-2 rounded-lg border bg-white text-sm">
+                                <option value="income">আয়</option>
+                                <option value="expense">ব্যয়</option>
+                            </select>
+                            <input name="category" required placeholder="বিভাগ (যেমন: অনুদান/খরচ)" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="description" required placeholder="বিবরণ" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="amount" type="number" required placeholder="টাকা" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg px-4 py-2 text-sm shadow">এন্ট্রি করুন</button>
+                        </form>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 border-b"><tr><th class="p-3">তারিখ</th><th class="p-3">ধরন</th><th class="p-3">বিভাগ</th><th class="p-3">বিবরণ</th><th class="p-3 text-right">পরিমাণ</th><th class="p-3 text-right">পদক্ষেপ</th></tr></thead>
+                                <tbody class="divide-y">
+                                    ${this.data.transactions.map(t => `
+                                        <tr>
+                                            <td class="p-3">${t.date}</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold ${t.type==='income'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-800'}">${t.type==='income'?'আয়':'ব্যয়'}</span></td>
+                                            <td class="p-3">${t.category}</td>
+                                            <td class="p-3">${t.description}</td>
+                                            <td class="p-3 text-right font-bold">৳ ${Number(t.amount).toLocaleString()}</td>
+                                            <td class="p-3 text-right"><button onclick="app.deleteTx('${t.id}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs">মুছুন</button></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else if (this.adminTab === 'committee') {
+                    body = `
+                        <form onsubmit="app.addCommittee(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                            <input name="name" required placeholder="নাম" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="designation" required placeholder="পদবী" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="mobile" required placeholder="মোবাইল নম্বর" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="photo" placeholder="ছবির লিংক (ঐচ্ছিক)" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg px-4 py-2 text-sm shadow">যুক্ত করুন</button>
+                        </form>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${this.data.committee.map(c => `
+                                <div class="border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 bg-white">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <img src="${c.photo}" onerror="this.src='https://placehold.co/150x150/065f46/ffffff?text=Member'" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-200 flex-shrink-0" alt="${c.name}">
+                                        <div class="min-w-0">
+                                            <p class="font-bold text-slate-900 truncate">${c.name}</p>
+                                            <p class="text-xs text-emerald-700 truncate">${c.designation} • ${c.mobile}</p>
+                                        </div>
+                                    </div>
+                                    <button onclick="app.deleteCommittee('${c.id}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs flex-shrink-0">মুছুন</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (this.adminTab === 'content') {
+                    body = `
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-navy-900 mb-2">নিউজ বক্স / স্ক্রলিং নিউজ</h4>
+                                <form onsubmit="app.addNews(event)" class="flex gap-2 mb-3">
+                                    <input name="text" required placeholder="নতুন নিউজ লিখুন..." class="flex-1 px-3 py-2 rounded-lg border bg-white text-sm">
+                                    <button type="submit" class="bg-emerald-700 text-white font-bold rounded-lg px-4 py-2 text-sm">যোগ করুন</button>
+                                </form>
+                                <div class="space-y-2">
+                                    ${this.data.news.map(n => `
+                                        <div class="p-2.5 bg-slate-50 border rounded-lg flex items-center justify-between gap-2 text-sm">
+                                            <span>${n.text}</span>
+                                            <button onclick="app.deleteNews('${n.id}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs flex-shrink-0">মুছুন</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-navy-900 mb-2">নোটিশ বোর্ড</h4>
+                                <form onsubmit="app.addNotice(event)" class="space-y-2 mb-3">
+                                    <input name="title" required placeholder="নোটিশের শিরোনাম" class="w-full px-3 py-2 rounded-lg border bg-white text-sm">
+                                    <textarea name="description" required placeholder="নোটিশের বিস্তারিত..." class="w-full px-3 py-2 rounded-lg border bg-white text-sm"></textarea>
+                                    <button type="submit" class="bg-emerald-700 text-white font-bold rounded-lg px-4 py-2 text-sm">নোটিশ প্রকাশ করুন</button>
+                                </form>
+                                <div class="space-y-2">
+                                    ${this.data.notices.map(n => `
+                                        <div class="p-2.5 bg-slate-50 border rounded-lg flex items-start justify-between gap-2 text-sm">
+                                            <div>
+                                                <p class="font-bold">${n.title}</p>
+                                                <p class="text-xs text-slate-600">${n.description}</p>
+                                            </div>
+                                            <button onclick="app.deleteNotice('${n.id}')" class="px-2 py-1 bg-red-600 text-white rounded text-xs flex-shrink-0">মুছুন</button>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (this.adminTab === 'menus') {
+                    body = `
+                        <form onsubmit="app.addMenu(event)" class="flex gap-2 mb-4 max-w-md">
+                            <input name="label" required placeholder="নতুন মেনুর নাম" class="flex-1 px-3 py-2 rounded-lg border bg-white text-sm">
+                            <button type="submit" class="bg-emerald-700 text-white font-bold rounded-lg px-4 py-2 text-sm">যুক্ত করুন</button>
+                        </form>
+                        <div class="flex flex-wrap gap-2">
+                            ${this.data.menus.map(m => `
+                                <div class="px-3 py-1.5 bg-slate-100 border rounded-lg flex items-center gap-2 text-sm font-medium">
+                                    <span>${m.label}</span>
+                                    ${m.isCore ? '' : `<button onclick="app.deleteMenu('${m.id}')" class="text-red-600 font-bold text-xs">✕</button>`}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else if (this.adminTab === 'admins') {
+                    body = `
+                        <form onsubmit="app.addAdmin(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <input name="name" required placeholder="এডমিনের নাম" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="username" required placeholder="ইউজার আইডি" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <input name="password" type="password" required placeholder="পাসওয়ার্ড" class="px-3 py-2 rounded-lg border bg-white text-sm">
+                            <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg px-4 py-2 text-sm shadow">এডমিন যোগ করুন</button>
+                        </form>
+                        <div class="space-y-2">
+                            ${this.data.admins.map(a => `
+                                <div class="p-3 bg-white border rounded-xl flex items-center justify-between text-sm">
+                                    <div>
+                                        <p class="font-bold text-slate-900">${a.name}</p>
+                                        <p class="text-xs text-slate-500">ইউজার আইডি: ${a.username}</p>
+                                    </div>
+                                    ${a.username === 'admin' ? '<span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-bold">প্রধান এডমিন</span>' : `<button onclick="app.deleteAdmin('${a.id}')" class="px-2.5 py-1 bg-red-600 text-white rounded text-xs">মুছুন</button>`}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="bg-navy-900 text-white p-5 flex justify-between items-center">
+                            <h2 class="text-xl font-bold flex items-center gap-2"><i data-lucide="shield-check" class="w-6 h-6 text-amber-400"></i> এডমিন ড্যাশবোর্ড</h2>
+                            <button onclick="app.logout()" class="text-xs bg-red-600 px-3 py-1.5 rounded-lg font-bold">লগআউট</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1 p-3 bg-slate-100 border-b">
+                            ${tabs.map(t => `<button onclick="app.adminTab='${t.id}'; app.renderCurrentView()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition ${this.adminTab===t.id?'bg-emerald-700 text-white shadow':'bg-white text-slate-700 hover:bg-slate-200'}">${t.label}</button>`).join('')}
+                        </div>
+                        <div class="p-5">${body}</div>
+                    </div>
+                `;
+            }
+
+            // Admin Actions (Strictly Guarded)
+            approveMember(id) {
+                if (!this.requireAdmin()) return;
+                const m = this.data.members.find(x => x.id === id);
+                if (m) { m.status = 'approved'; this.saveData(); this.toast('সদস্য অনুমোদিত হয়েছে!'); this.renderCurrentView(); }
+            }
+            deleteMember(id) {
+                if (!this.requireAdmin()) return;
+                this.confirmAction('সদস্য মুছুন', 'আপনি কি এই সদস্যকে মুছে ফেলতে চান?', () => {
+                    this.data.members = this.data.members.filter(x => x.id !== id);
+                    this.saveData(); this.renderCurrentView();
+                });
+            }
+            addTransaction(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                const now = new Date();
+                const date = now.toISOString().slice(0, 10);
+                this.data.transactions.push({
+                    id: 't' + Date.now(), type: fd.get('type'), category: fd.get('category'),
+                    description: fd.get('description'), amount: Number(fd.get('amount')),
+                    date, month: date.slice(0, 7), year: String(now.getFullYear())
+                });
+                this.saveData(); this.toast('হিসাব যুক্ত হয়েছে!'); this.renderCurrentView();
+            }
+            deleteTx(id) { if (!this.requireAdmin()) return; this.data.transactions = this.data.transactions.filter(x => x.id !== id); this.saveData(); this.renderCurrentView(); }
+            addCommittee(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                const photoUrl = (fd.get('photo') || '').trim();
+                this.data.committee.push({
+                    id: 'c' + Date.now(), name: fd.get('name'), designation: fd.get('designation'),
+                    mobile: fd.get('mobile'), photo: photoUrl || 'https://placehold.co/300x300/065f46/ffffff?text=Committee'
+                });
+                this.saveData(); this.toast('কমিটি সদস্য যুক্ত হয়েছে!'); this.renderCurrentView();
+            }
+            deleteCommittee(id) { if (!this.requireAdmin()) return; this.data.committee = this.data.committee.filter(x => x.id !== id); this.saveData(); this.renderCurrentView(); }
+            addNews(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                this.data.news.push({ id: 'n' + Date.now(), text: fd.get('text') });
+                this.saveData(); this.renderTicker(); this.renderCurrentView();
+            }
+            deleteNews(id) { if (!this.requireAdmin()) return; this.data.news = this.data.news.filter(x => x.id !== id); this.saveData(); this.renderTicker(); this.renderCurrentView(); }
+            addNotice(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                this.data.notices.unshift({ id: 'nt' + Date.now(), title: fd.get('title'), description: fd.get('description'), date: new Date().toISOString().slice(0, 10) });
+                this.saveData(); this.renderCurrentView();
+            }
+            deleteNotice(id) { if (!this.requireAdmin()) return; this.data.notices = this.data.notices.filter(x => x.id !== id); this.saveData(); this.renderCurrentView(); }
+            addMenu(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                const fd = new FormData(e.target);
+                this.data.menus.push({ id: 'mn' + Date.now(), label: fd.get('label'), view: 'home', isCore: false });
+                this.saveData(); this.renderNav(); this.renderCurrentView();
+            }
+            deleteMenu(id) { if (!this.requireAdmin()) return; this.data.menus = this.data.menus.filter(x => x.id !== id); this.saveData(); this.renderNav(); this.renderCurrentView(); }
+            addAdmin(e) {
+                e.preventDefault();
+                if (!this.requireAdmin()) return;
+                if (this.data.admins.length >= 5) { this.toast('সর্বোচ্চ ৫ জন এডমিন যোগ করা যাবে!', 'error'); return; }
+                const fd = new FormData(e.target);
+                this.data.admins.push({ id: 'a' + Date.now(), name: fd.get('name'), username: fd.get('username'), password: fd.get('password') });
+                this.saveData(); this.toast('নতুন এডমিন যোগ হয়েছে!'); this.renderCurrentView();
+            }
+            deleteAdmin(id) { if (!this.requireAdmin()) return; this.data.admins = this.data.admins.filter(x => x.id !== id); this.saveData(); this.renderCurrentView(); }
+        }
+
+        window.app = new ClubApp();
+    </script>
+</body>
+</html>
